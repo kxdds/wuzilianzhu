@@ -1,0 +1,24 @@
+{
+  "allowUnrestrictedFileAccess": true,
+  "browser": {
+    "browserName": "chromium",
+    "launchOptions": {
+      "headless": true,
+      "channel": "chrome",
+      "args": [
+        "--disable-webgl"
+      ]
+    },
+    "contextOptions": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "locale": "zh-CN",
+      "offline": true,
+      "deviceScaleFactor": 2,
+      "hasTouch": true,
+      "isMobile": true
+    }
+  }
+}

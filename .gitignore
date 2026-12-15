@@ -1,0 +1,15 @@
+# Local tools, diagnostics and browser saves
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.env
+.env.*
+node_modules/
+.playwright-cli/
+五子连珠存档-*.json
+开发/output/*
+!开发/output/playwright/
+开发/output/playwright/*
+!开发/output/playwright/mobile.json
+!开发/output/playwright/offline.json

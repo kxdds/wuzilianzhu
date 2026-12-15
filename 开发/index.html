@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2444">
+<title>五子连珠 · 云境</title>
+<meta name="description" content="移开彩珠，连起五颗同色珠子，赢下双柱上的皇冠。经典七色棋盘、现代十二关和无尽模式，打开浏览器就能玩。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3CradialGradient id='g' cx='.32' cy='.24' r='.73'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.3' stop-color='%23ff6565'/%3E%3Cstop offset='.7' stop-color='%23cf0627'/%3E%3Cstop offset='1' stop-color='%238c0022'/%3E%3C/radialGradient%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)' stroke='%23ffde91' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="modern" data-scene="0">
+<svg aria-hidden="true" class="definitions" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 4 2.8 10 9 16M3.7 10h10.1c5.2 0 7.1 3.5 7.1 6 0 2.1-.6 3.4-1.1 4-1.4-3.3-3.4-4.5-7.4-4.5"/></symbol>
+  <symbol id="i-hint" viewBox="0 0 24 24"><path d="M8 17c0-3-3-4.1-3-8a7 7 0 0 1 14 0c0 3.9-3 5-3 8zm1.5 3h5M11 22h2m-1-5v-6m-2-2 2 2 2-2"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 0 6M4 3v6h6"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4.8V20l-5-5H3zm12.8-.5a5 5 0 0 1 0 7M18.5 5a9.5 9.5 0 0 1 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4.8V20l-5-5H3zm13 1 5 5m-5 0 5-5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M7.3 8A4.6 4.6 0 0 1 12 3.5c2.8 0 4.8 1.6 4.8 4.1 0 2.4-1.4 3.4-3.2 4.8-1.5 1.1-1.6 1.6-1.6 3.3M12 20h.01" stroke-width="2.55"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.5 4.1 10.2 2h3.6l.7 2.1 2 .9 2.1-1 2.6 2.7-1 2.1.8 1.8 1.9.6v3.3l-2.2.7-.7 1.7.9 2-2.7 2.4-1.9-.9-2 .7-.6 1.7h-3.5l-.7-2-1.9-.7-1.9 1-2.6-2.7 1-1.9-.8-2-2.1-.6v-3.5l2-.7.9-1.8-1-2.1 2.7-2.5 2 .9Z" transform="translate(.4 .2) scale(.96)"/><circle cx="12" cy="12" r="3.65"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M9 20v-5H4m11 5v-5h5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M12 1.5 17 6.5 12 11 7 6.5ZM6 8 10.5 12.5 6 17 1.5 12.5zm12 0 4.5 4.5L18 17l-4.5-4.5zm-6 6 4.5 4.5-4.5 4-4.5-4z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 17 2.3 7.2l5.5 4.1L12 4l4.2 7.3 5.5-4.1L20 17zm1 3h14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1.6 15 9l7.6.7-5.7 4.9 1.8 7.5L12 18l-6.7 4.1 1.8-7.5-5.7-4.9L9 9Z" fill="currentColor" stroke-width="1.1"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13.5 1-10 13h7l-1 9 11-14h-8z" fill="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 58 16"><path d="M1 8h22c8 0 9-6 15-6 7 0 7 10 1 10-4 0-4-5-1-5m-23 5h9c7 0 8-5 8-5M40 2c7 0 10 6 14 6" stroke-width="1.3"/><path d="m49 8 5-3 4 3-4 3Z" stroke="none" fill="currentColor"/></symbol>
+</defs>
+</svg>
+<main id="app">
+  <div class="scene" aria-hidden="true"></div>
+  <canvas id="atmosphere" aria-hidden="true"></canvas>
+  <canvas id="desktop" aria-hidden="true"></canvas>
+  <section id="modern" aria-label="现代模式">
+    <div class="brand"><img src="assets/word.webp" alt="五子连珠" draggable="false"><span aria-label="云境">云<br>境</span></div>
+    <nav class="mode" aria-label="切换模式">
+      <button data-act="classic" aria-pressed="false">经典模式</button>
+      <button data-act="modern" aria-pressed="true">现代模式</button>
+    </nav>
+    <nav class="utilities" aria-label="游戏设置">
+      <button data-act="sound" title="关闭声音" aria-label="关闭声音" data-ico="sound"></button>
+      <button data-act="help" title="游戏玩法" aria-label="游戏玩法" data-ico="help"></button>
+      <button data-act="settings" title="设置" aria-label="设置" data-ico="settings"></button>
+      <button data-act="full" title="全屏显示" aria-label="全屏显示" data-ico="full"></button>
+    </nav>
+    <aside id="stats" class="gilded" aria-label="棋局信息">
+      <div class="quest">
+        <button class="stage" data-act="map" title="选择关卡" aria-label="选择关卡">
+          <span data-ico="grid"></span><strong id="stageLabel"></strong><span data-ico="next"></span>
+        </button>
+        <button class="objective" data-act="goal" title="查看本关目标">
+          <span id="goalName"></span><span id="goalCount"></span>
+          <span class="meter"><i id="goalFill"></i></span>
+        </button>
+      </div>
+      <div class="scoreblock">
+        <div class="ornament"><span data-ico="leaf"></span><span>得分</span><span data-ico="leaf"></span></div>
+        <strong id="score">0</strong>
+        <div class="best"><span data-ico="crown"></span><span>最高分</span><b id="best">0</b></div>
+      </div>
+      <div class="nextblock">
+        <div class="ornament"><span data-ico="leaf"></span><span>下一批</span><span data-ico="leaf"></span></div>
+        <canvas id="next" width="360" height="112" role="img" aria-label="下一批"></canvas>
+      </div>
+    </aside>
+    <div id="sanctuary">
+      <button class="guardian" id="sunPillar" data-act="duel" title="日灵 · 守擂纪录"><canvas id="sun" role="img" aria-label="日灵纪录柱"></canvas></button>
+      <div id="modernBoard"></div>
+      <button class="guardian" id="moonPillar" data-act="duel" title="月灵 · 本局得分"><canvas id="moon" role="img" aria-label="月灵得分柱"></canvas></button>
+      <canvas id="ritual" aria-hidden="true" hidden></canvas>
+    </div>
+    <aside id="magic" aria-label="法术">
+      <div class="energybar" title="消除连线可以恢复灵力"><span>灵力</span><span class="energy" id="energy"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="powers">
+        <button data-power="1" aria-label="穿云，消耗 1 点灵力"><i class="spell s1"><em>1</em></i><span>穿云</span></button>
+        <button data-power="2" aria-label="幻彩，消耗 2 点灵力"><i class="spell s2"><em>2</em></i><span>幻彩</span></button>
+        <button data-power="3" aria-label="绽莲，消耗 3 点灵力"><i class="spell s3"><em>3</em></i><span>绽莲</span></button>
+      </div>
+      <div id="spellTip" role="tooltip" hidden></div>
+    </aside>
+    <nav class="commands" aria-label="棋局操作">
+      <button data-act="undo"><span data-ico="undo"></span>悔棋</button>
+      <button data-act="hint"><span data-ico="hint"></span>提示</button>
+      <button data-act="restart"><span data-ico="restart"></span>重来</button>
+    </nav>
+  </section>
+  <section id="retro" aria-label="经典模式">
+    <header class="r-title"><i class="appicon"><i></i></i>五子连珠
+      <button data-act="help" aria-label="游戏玩法" title="游戏玩法">?</button>
+      <button data-act="full" aria-label="全屏显示" title="全屏显示" data-ico="full"></button>
+    </header>
+    <nav class="r-tools" aria-label="游戏模式">
+      <button data-act="classic" aria-pressed="true">经典模式</button>
+      <button data-act="modern" aria-pressed="false">现代模式</button>
+    </nav>
+    <nav class="r-commands" aria-label="经典棋局操作">
+      <button data-act="restart"><span class="ricon" data-ico="restart"></span>新游戏</button>
+      <button data-act="undo"><span class="ricon" data-ico="undo"></span>悔棋</button>
+      <button data-act="hint"><span class="ricon" data-ico="hint"></span>提示</button>
+    </nav>
+    <nav class="r-knobs" aria-label="游戏选项">
+      <button data-act="sound"><span data-ico="sound"></span>声音</button>
+      <button data-act="settings"><span data-ico="settings"></span>设置</button>
+    </nav>
+    <aside class="r-metrics" aria-label="计分与预告">
+      <div class="r-group r-record"><span id="recordLabel">纪录</span><canvas id="rBest" role="img" class="inset" width="330" height="90"></canvas></div>
+      <div class="r-group r-preview"><span>下一批</span><canvas id="rNext" role="img" class="inset" width="360" height="112"></canvas></div>
+      <div class="r-group r-current"><span>得分</span><canvas id="rScore" role="img" class="inset" width="330" height="90"></canvas></div>
+    </aside>
+    <div class="r-table" id="arena">
+      <button class="r-pillar inset" data-act="duel" title="左边的纪录柱 · 点击查看"><canvas id="king" role="img" aria-label="左边的纪录柱"></canvas></button>
+      <div id="retroBoard" class="inset"></div>
+      <button class="r-pillar inset" data-act="duel" title="右边的得分柱 · 点击查看"><canvas id="player" role="img" aria-label="右边的得分柱"></canvas></button>
+      <canvas id="crowning" aria-hidden="true" hidden></canvas>
+    </div>
+    <footer class="r-status"><span id="rNote"></span><span id="rPersonal"></span><span id="rCount"></span></footer>
+  </section>
+  <div id="board">
+    <canvas id="boardBase" aria-hidden="true"></canvas>
+    <canvas id="plate" aria-hidden="true"></canvas>
+    <canvas id="under" aria-hidden="true"></canvas>
+    <canvas id="marbles" aria-hidden="true"></canvas>
+    <canvas id="over" aria-hidden="true"></canvas>
+    <div id="grid" role="grid" aria-label="九行九列棋盘" aria-rowcount="9" aria-colcount="9"></div>
+    <div id="gain" aria-hidden="true"></div>
+  </div>
+  <div id="note" role="status" hidden></div>
+  <div id="live" class="visually-hidden" role="status" aria-live="polite"></div>
+  <section id="overlay" hidden>
+    <div id="dialog" class="gilded" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" tabindex="-1">
+      <header><h2 id="dialogTitle"></h2><button data-act="close" title="关闭" aria-label="关闭" data-ico="close"></button></header>
+      <div id="dialogBody"></div>
+      <footer id="dialogButtons"></footer>
+    </div>
+  </section>
+</main>
+<input id="restore" type="file" accept=".json,application/json" hidden>
+<noscript>请在浏览器里开启 JavaScript，才能玩五子连珠。</noscript>
+<script src="src/rules.js"></script>
+<script src="src/marbles.js"></script>
+<script src="src/board-art.js"></script>
+<script src="src/pillars.js"></script>
+<script src="src/guardians.js"></script>
+<script src="src/renderer.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
