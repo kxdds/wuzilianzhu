@@ -106,7 +106,7 @@ const Towers=(()=>{
         return {x:(x0-1)/w,y:(y0-1)/h,w:(x1-x0+3)/w,h:(y1-y0+3)/h,ratio:Math.min(1.16,(x1-x0)/(y1-y0))};
       });
     }catch{} // Unbundled file URLs can disallow reading local pixels.
-    if(typeof Guardians!=='undefined')Guardians.refresh();
+    Guardians.refresh();
   }
   function orbit(c,y,b,right,t,pulse) {
     const hue=tint(right),metal=['#14191f','#63778a','#98a7b4','#303b49','#121821','#50606c'];
@@ -280,7 +280,10 @@ const Towers=(()=>{
     }
     c.restore();
   }
-  assets.onload=fitToys;
-  assets.src='assets/toys.webp';
-  return {paint,crown,trail,flourish};
+  function prepare(){
+    if(Skins.id!=='wood'||assets.hasAttribute('src'))return;
+    assets.onload=fitToys;
+    assets.src='assets/toys.webp';
+  }
+  return {prepare,paint,crown,trail,flourish};
 })();

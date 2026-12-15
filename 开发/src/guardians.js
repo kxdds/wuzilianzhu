@@ -331,6 +331,13 @@ const Guardians=(()=>{
     overlay.hidden=true;last=0;request();
   }
   function update(s,mark,opt) {
+    // Delay image requests until their first use, including on a direct link.
+    if(Skins.custom)Towers.prepare();
+    else if(!foxes.hasAttribute('src')){
+      foxes.onload=request;regalia.onload=request;
+      foxes.src='assets/foxes.webp';regalia.src='assets/regalia.webp';
+      $('dialog').style.setProperty('--spirits','url("'+foxes.src+'")');
+    }
     if(!dims)resize();
     const same=model && model.level===s.level && model.mark===mark && model.skin===Skins.id;
     if(!same||s.score!==model.score||model.reduce!==opt.reduce) {
@@ -358,8 +365,5 @@ const Guardians=(()=>{
     cancelAnimationFrame(frame);frame=0;model=null;streams=[];last=0;overlay.hidden=true;
   }
   document.addEventListener('visibilitychange',request);
-  foxes.onload=request;regalia.onload=request;
-  foxes.src='assets/foxes.webp';regalia.src='assets/regalia.webp';
-  $('dialog').style.setProperty('--spirits','url("'+foxes.src+'")');
   return {stop,update,resize,collect,refresh:request};
 })();

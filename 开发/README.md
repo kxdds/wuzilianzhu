@@ -38,10 +38,12 @@
 
 ```sh
 node build.mjs
+node build.mjs --pages
 node --test tests/*.test.js
 node tests/balance.cjs 100
 ```
 
+- `node build.mjs` 生成可断网打开的单文件。加上 `--pages` 时生成 `output/pages/`，其中 `index.html` 包含全部游戏逻辑和样式，图像以内容哈希命名，按需加载。`release.test.js` 会把站点图像重新嵌入并逐字节比对两个版本。
 - `src/rules.js` 负责棋局、路径、消除、预告、法术、关卡和提示。平衡性测试使用固定种子逐关模拟，只用提示建议的普通移动。
 - `src/game.js` 负责输入、界面、存档和导入校验。`src/renderer.js` 安排动画。`src/board-art.js` 和 `src/marbles.js` 绘制棋盘和彩珠。
 - `src/skins.js` 定义外观、球面材质和色板。`skins.css` 负责界面，`src/tables.js` 绘制四套棋盘，`src/towers.js` 绘制对应的双柱与夺冠轨迹。

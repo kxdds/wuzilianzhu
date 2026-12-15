@@ -41,3 +41,22 @@ test('the demonstration uses only playable moves and two real score progressions
   }
   assert.equal(s.maxChain,2);assert.equal(s.status,'won');assert.equal(P.stars(s),3);
 });
+
+test('Pages serves the same code in a small HTML file with cache-safe, local artwork',()=>{
+  const child=require('node:child_process'),crypto=require('node:crypto');
+  const dir=path.join(__dirname,'..');
+  child.execFileSync(process.execPath,['build.mjs','--pages'],{cwd:dir});
+  const web=path.join(dir,'output/pages');
+  const html=fs.readFileSync(path.join(web,'index.html'),'utf8');
+  assert.ok(Buffer.byteLength(html)<300*1024);
+  assert.doesNotMatch(html,/data:image\/webp|(?:src|href)=["']https?:|url\(["']?https?:/i);
+  const files=new Set();
+  const rebuilt=html.replace(/assets\/([\w-]+)-([0-9a-f]{12})\.webp/g,(file,base,key)=>{
+    const buf=fs.readFileSync(path.join(web,file));
+    assert.equal(crypto.createHash('sha256').update(buf).digest('hex').slice(0,12),key);
+    files.add(base);
+    return 'data:image/webp;base64,'+buf.toString('base64');
+  });
+  assert.equal(files.size,fs.readdirSync(path.join(dir,'assets')).filter(n=>n.endsWith('.webp')).length);
+  assert.equal(rebuilt,fs.readFileSync(path.join(dir,'../五子连珠.html'),'utf8'),'online and offline game differ');
+});

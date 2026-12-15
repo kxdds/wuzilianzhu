@@ -58,7 +58,7 @@ node 开发/build.mjs
 node --test 开发/tests/*.test.js
 ```
 
-`main` 分支包含源码、素材、测试与离线版。GitHub Pages 从 `gh-pages` 分支提供同一份游戏。
+`main` 分支包含源码、素材、测试与离线版。GitHub Pages 从 `gh-pages` 分支提供同一款游戏，启动时只加载当前模式所用的图像。运行 `node 开发/build.mjs --pages` 可在 `开发/output/pages/` 生成网页版。
 
 ## 许可
 

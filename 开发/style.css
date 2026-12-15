@@ -375,3 +375,7 @@ body[data-mode=classic].compact #dialog{padding:4px}
 .spirits{display:flex;justify-content:space-around;margin:.4rem 0 0}
 .spirits span{display:block;width:6.1rem;aspect-ratio:1;background:var(--spirits) left center/200% 100%;filter:drop-shadow(0 .25rem .8rem #d6852b75)}
 .spirits .moon-art{background-position:right center;filter:drop-shadow(0 .25rem .8rem #00bacc70)}
+
+/* Defer scene and toolbar artwork until the mode and skin are known. */
+body[data-mode=loading] #app{display:none}
+body[data-mode=loading]:before{content:"五子连珠";display:grid;place-items:center;height:100%;letter-spacing:.16em;font:600 1.45rem var(--ui);color:#fbf2df}
