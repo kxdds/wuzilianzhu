@@ -24,10 +24,35 @@ if(process.argv.includes('--pages')){
     images.set(file,path);
     return path;
   });
-  writeFileSync(new URL('index.html',out),page);
+  // Small first-paint copies sit behind the opaque WebPs. The browser hides
+  // them automatically once each full-size background has decoded.
+  const looks=['wood','orbit','coast','ink'],rules=[];
+  const preview=(selector,front,name)=>{
+    const data=read('art/quick/'+name+'.webp','base64');
+    rules.push(selector+"{background-image:"+front+",url('data:image/webp;base64,"+data+"')}");
+  };
+  for(const name of looks)preview('body.studio[data-skin='+name+'] .scene','var(--picture)',name);
+  for(let i=1;i<=4;i++)preview('body[data-skin=cloud][data-scene="'+(i-1)+'"] .scene','var(--bg'+i+')','bg'+i);
+  for(const name of [...looks,'cloud']){
+    const url=images.get('assets/pick-'+name+'.webp');
+    preview('#skinDeck [data-look='+name+'] .skin-thumb',"url('"+url+"')",'pick-'+name);
+  }
+  const tiny=id=>'data:image/webp;base64,'+read('art/quick/'+id+'.webp','base64');
+  rules.push('body[data-skin=cloud] .brand img{aspect-ratio:3/1}',
+    'body[data-skin=cloud] .brand img:not(.ready){opacity:0}',
+    'body[data-skin=cloud] .brand:has(img:not(.ready)):before{content:"";position:absolute;left:0;width:90%;aspect-ratio:3/1;background:center/contain no-repeat url('+tiny('word')+')}');
+  preview('body[data-skin=cloud] .spell:after',"url('"+images.get('assets/skills.webp')+"')",'skills');
+  const firstPaint='<style id="quick-art">'+rules.join('\n')+'</style>';
+  const loader='<script id="page-art">'+read('src/page-art.js')+'</script>';
+  const web=page.replace('</head>',()=>firstPaint+'</head>').replace('<script>',()=>loader+'<script>')
+    .replace(/(assets|foxes|regalia)\.src='(assets\/(toys|foxes|regalia)-[a-f0-9]+\.webp)'/g,(_,target,url,id)=>{
+      const dims={toys:'',foxes:',780,390',regalia:',1086,362'};
+      return "SiteArt.image("+target+",'"+url+"','"+tiny(id)+"'"+dims[id]+")";
+    });
+  writeFileSync(new URL('index.html',out),web);
   writeFileSync(new URL('.nojekyll',out),'');
   writeFileSync(new URL('LICENSE',out),read('../LICENSE'));
-  console.log('已生成网页版，首页 '+(Buffer.byteLength(page)/1024).toFixed(1)+' KiB，'+images.size+' 个独立图像。');
+  console.log('已生成网页版，首页 '+(Buffer.byteLength(web)/1024).toFixed(1)+' KiB，'+images.size+' 个独立图像。');
 }else{
   const page=template.replace(/assets\/[\w-]+\.webp/g,inline);
   if((page.match(/data:image\/webp;base64,/g)||[]).length!==images.size)throw Error('Duplicate image asset');

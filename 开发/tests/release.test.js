@@ -48,10 +48,17 @@ test('Pages serves the same code in a small HTML file with cache-safe, local art
   child.execFileSync(process.execPath,['build.mjs','--pages'],{cwd:dir});
   const web=path.join(dir,'output/pages');
   const html=fs.readFileSync(path.join(web,'index.html'),'utf8');
-  assert.ok(Buffer.byteLength(html)<300*1024);
-  assert.doesNotMatch(html,/data:image\/webp|(?:src|href)=["']https?:|url\(["']?https?:/i);
+  assert.ok(Buffer.byteLength(html)<320*1024);
+  assert.doesNotMatch(html,/(?:src|href)=["']https?:|url\(["']?https?:/i);
+  const quick=html.match(/<style id="quick-art">[\s\S]*?<\/style>/)?.[0];
+  assert.ok(quick&&quick.length<56*1024);
+  for(const f of fs.readdirSync(path.join(dir,'art/quick')).filter(n=>n.endsWith('.webp')))
+    assert.ok(html.includes(fs.readFileSync(path.join(dir,'art/quick',f),'base64')),f);
+  assert.equal(html.match(/SiteArt\.image\(/g).length,3);
+  const game=html.replace(quick,'').replace(/<script id="page-art">[\s\S]*?<\/script>/,'')
+    .replace(/SiteArt\.image\((\w+),('[^']+'),'data:image\/webp;base64,[^']+'(?:,\d+,\d+)?\)/g,"$1.src=$2");
   const files=new Set();
-  const rebuilt=html.replace(/assets\/([\w-]+)-([0-9a-f]{12})\.webp/g,(file,base,key)=>{
+  const rebuilt=game.replace(/assets\/([\w-]+)-([0-9a-f]{12})\.webp/g,(file,base,key)=>{
     const buf=fs.readFileSync(path.join(web,file));
     assert.equal(crypto.createHash('sha256').update(buf).digest('hex').slice(0,12),key);
     files.add(base);

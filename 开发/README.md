@@ -43,11 +43,12 @@ node --test tests/*.test.js
 node tests/balance.cjs 100
 ```
 
-- `node build.mjs` 生成可断网打开的单文件。加上 `--pages` 时生成 `output/pages/`，其中 `index.html` 包含全部游戏逻辑和样式，图像以内容哈希命名，按需加载。`release.test.js` 会把站点图像重新嵌入并逐字节比对两个版本。
+- `node build.mjs` 生成可断网打开的单文件。加上 `--pages` 时生成 `output/pages/`，其中 `index.html` 包含全部游戏逻辑和样式，`src/page-art.js` 和内嵌的小幅预览让慢网下也能立刻看到棋盘风景。高清图像以内容哈希命名，按需加载。`release.test.js` 检查这些预览，再剔除网页专用的加载逻辑，把高清图重新嵌入并逐字节比对两个版本。
 - `src/rules.js` 负责棋局、路径、消除、预告、法术、关卡和提示。平衡性测试使用固定种子逐关模拟，只用提示建议的普通移动。
 - `src/game.js` 负责输入、界面、存档和导入校验。`src/renderer.js` 安排动画。`src/board-art.js` 和 `src/marbles.js` 绘制棋盘和彩珠。
 - `src/skins.js` 定义外观、球面材质和色板。`skins.css` 负责界面，`src/tables.js` 绘制四套棋盘，`src/towers.js` 绘制对应的双柱与夺冠轨迹。
 - `src/pillars.js` 和 `src/guardians.js` 分别负责经典与现代双柱的升降和争冠。`src/sound.js` 用 Web Audio 合成音效和配乐。
 - `tests/*.cli.js` 是供 Playwright CLI 的 `run-code --filename` 使用的页面函数。在独立测试会话打开构建后的本地 HTML，使用 `output/playwright/offline.json` 配置运行。测试会在会话中写入样例存档，避免在玩家正在使用的窗口中运行。
 - `columns` 和 `guardians` 检查追平与夺冠。`journey` 逐关执行提示，共 12 关，接着检查无尽模式与再次挑战。`controls` 检查法术、拖动、键盘和导出导入。`recovery` 检查满盘、悔棋、WebGL 中断和禁用存储。`standalone` 检查离线资源。`links` 验证两种模式的直达链接和切换前后的进度。`skins` 会检查五套外观、预览图、中途换肤、技能、悔棋、链接、旧存档和异常皮肤值，可用桌面和触屏两种配置运行。
+- `pages` 使用网页版 `output/pages/index.html`。它会先拦截所有高清图像请求，检查五套背景预览和换肤卡片，走一步消除，再恢复图片并检查进度。
 - `touch` 使用 `output/playwright/mobile.json` 在断网、禁用 WebGL 的触屏模拟环境中运行。`preview` 使用单独的临时会话，需要空的 `output/playwright/preview` 目录。以 `?skins` 结尾的本地 HTML 地址录制四套新皮肤，普通本地地址录制经典与云境。脚本以 25 帧每秒记录实际游戏画面，并按同一时间轴合成游戏声音。
