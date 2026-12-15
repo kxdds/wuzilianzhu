@@ -5,18 +5,21 @@ const path=require('node:path');
 const vm=require('node:vm');
 const P=require('../src/rules.js');
 
-test('the release includes all eight images once, local scripts, and zero external references',()=>{
+test('the release includes each local image once, all scripts and styles, and zero external references',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../../五子连珠.html'),'utf8');
   assert.ok(html.includes(fs.readFileSync(path.join(__dirname,'../../LICENSE'),'utf8').trim()));
   const data=Array.from(html.matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/g),m=>m[1]);
-  assert.equal(data.length,8);
-  assert.equal(new Set(data).size,8);
-  for(const name of fs.readdirSync(path.join(__dirname,'../assets')).filter(n=>n.endsWith('.webp'))) {
+  const assets=fs.readdirSync(path.join(__dirname,'../assets')).filter(n=>n.endsWith('.webp'));
+  assert.equal(data.length,assets.length);
+  assert.equal(new Set(data).size,assets.length);
+  for(const name of assets) {
     assert.ok(data.includes(fs.readFileSync(path.join(__dirname,'../assets',name),'base64')),name);
   }
   assert.doesNotMatch(html,/\bassets\/|<script[^>]+src=|<link[^>]+stylesheet|(?:href|src)=["']https?:|url\(["']?https?:|\bfetch\(/i);
   const scripts=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1]);
-  assert.equal(scripts.length,8);
+  const index=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  assert.equal(scripts.length,index.match(/<script src=/g).length);
+  assert.equal(html.match(/<style>/g).length,index.match(/<link rel="stylesheet"/g).length);
   for(const script of scripts)new vm.Script(script);
 });
 

@@ -1,6 +1,6 @@
-# 五子连珠 · 云境
+# 五子连珠
 
-**[玩经典模式](https://kxdds.github.io/wuzilianzhu/#classic)　·　[玩现代模式](https://kxdds.github.io/wuzilianzhu/#modern)　·　[下载离线单文件](https://github.com/kxdds/wuzilianzhu/releases/latest/download/wuzilianzhu.html)　·　[看 21 秒实机演示](https://github.com/kxdds/wuzilianzhu/releases/latest/download/demo.mp4)**
+**[玩经典模式](https://kxdds.github.io/wuzilianzhu/#classic)　·　[玩现代模式](https://kxdds.github.io/wuzilianzhu/#modern)　·　[下载离线单文件](https://github.com/kxdds/wuzilianzhu/releases/latest/download/wuzilianzhu.html)　·　[看四套新皮肤实机演示](https://github.com/kxdds/wuzilianzhu/releases/latest/download/demo.mp4)**
 
 先点一颗彩球，再点一个能走到的空格。让五颗或更多同色球横、竖或斜着连起来，就能消除。没连成线，棋盘会添三颗新球。每得一分，右柱就向左柱的高度靠近一点。超过左柱，皇冠就归你了。
 
@@ -14,9 +14,21 @@
 
 ## 现代模式
 
-从月下桃源到枫林、雪镇和莲池，玩过 12 关，或者直接开启无尽棋局。让花苞绽放，解冻冰珠，利用彩虹珠完成交叉连线。消除时星光会汇入月灵的青玉柱，破纪录后就能看到皇冠飞过棋盘。
+点右上角的「换肤」就能给同一局换套风景。棋盘、球面、双柱和消除特效一起改变，得分、落点和悔棋记录都会保留。首次打开默认使用「原木午后」，以后会记住上次的选择。
 
-[![现代模式实机画面，月灵超过日灵，金色皇冠飞向右柱](开发/预览/modern.webp)](https://kxdds.github.io/wuzilianzhu/#modern)
+点下面的实机画面，直接进入你喜欢的主题。
+
+| [原木午后](https://kxdds.github.io/wuzilianzhu/#modern/wood) | [深空轨道](https://kxdds.github.io/wuzilianzhu/#modern/orbit) |
+| :---: | :---: |
+| [![胡桃木棋盘，木雕狐狸和小熊争冠](开发/预览/wood.webp)](https://kxdds.github.io/wuzilianzhu/#modern/wood) | [![星图棋盘和玻璃珠，带行星环的双塔](开发/预览/orbit.webp)](https://kxdds.github.io/wuzilianzhu/#modern/orbit) |
+| **[海风假日](https://kxdds.github.io/wuzilianzhu/#modern/coast)** | **[水墨远山](https://kxdds.github.io/wuzilianzhu/#modern/ink)** |
+| [![海滨旅行海报，珐琅棋盘和灯塔](开发/预览/coast.webp)](https://kxdds.github.io/wuzilianzhu/#modern/coast) | [![宣纸棋盘、矿石彩珠和飞檐石塔](开发/预览/ink.webp)](https://kxdds.github.io/wuzilianzhu/#modern/ink) |
+
+也能切回初版的[云境](https://kxdds.github.io/wuzilianzhu/#modern/cloud)，看看桃源月夜、霜枫夕照、雪中灯市和莲池晓雾。[初版双柱争冠演示](https://github.com/kxdds/wuzilianzhu/releases/download/v1.0.0/demo.mp4)里记录了经典双柱和日月灵狐交接皇冠的瞬间。
+
+### 闯关与无尽棋局
+
+12 关里有会绽放的花苞、需要解冻的冰珠，还有能补齐交叉连线的彩虹珠。想一直玩下去，可以点关名，直接选「无尽棋局」。
 
 第一关可以把第二行中间的红珠移到棋盘正中央。试试在消除后用「穿云」摆好下一条线。法术不会打断连消，下次消除就能拿到双倍分数。
 
@@ -28,7 +40,7 @@
 
 ## 分享与存档
 
-- [直接进入经典模式](https://kxdds.github.io/wuzilianzhu/#classic) 的链接适合发给喜欢传统玩法的家人。普通[游戏入口](https://kxdds.github.io/wuzilianzhu/)会记住上次玩的模式。
+- [直接进入经典模式](https://kxdds.github.io/wuzilianzhu/#classic) 的链接适合发给喜欢传统玩法的家人。普通[游戏入口](https://kxdds.github.io/wuzilianzhu/)会记住上次玩的模式。想分享某套皮肤，在「换肤」里选好后复制地址栏链接。链接只指定外观和模式，棋局仍保存在各自的浏览器里。
 - 想离线玩，下载 `wuzilianzhu.html` 后用浏览器打开。也可以直接打开仓库里的 [五子连珠.html](五子连珠.html)。
 - 进度只保存在当前浏览器。在线和离线的存档分开，换设备或版本可在「设置」中导出和导入存档。
 - 卡住时点「提示」，走错了点「悔棋」。在「设置」里还可以给每种颜色加上独特符号，或减少动态效果。
@@ -50,4 +62,4 @@ node --test 开发/tests/*.test.js
 
 ## 许可
 
-项目采用 [MIT 许可证](LICENSE)。场景、题字、法术图标和灵狐等使用生成式图像工具创作，源图和压缩版均随仓库提供。棋盘、彩球、双柱动画和音效由代码生成。
+项目采用 [MIT 许可证](LICENSE)。场景、题字、云境法术图标、木雕和灵狐等使用生成式图像工具创作，源图和压缩版均随仓库提供。棋盘、彩球、双柱动画和音效由代码生成。

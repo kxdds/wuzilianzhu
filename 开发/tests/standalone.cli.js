@@ -6,7 +6,7 @@ const err=e=>errors.push(e.message);
 page.on('request',track);page.on('pageerror',err);
 const check=(a,label)=>{if(!a)throw Error(label)};
 const k='yunjing.five-pearls.v1',initial=await page.evaluate(key=>localStorage.getItem(key),k);
-const size=page.viewportSize();
+const size=page.viewportSize(),url=page.url();
 try{
   await page.evaluate(key=>localStorage.removeItem(key),k);
   await page.reload();
@@ -22,6 +22,7 @@ try{
   const net=await page.evaluate(()=>({offline:!navigator.onLine,protocol:location.protocol,scripts:document.querySelectorAll('script[src]').length,css:document.querySelectorAll('link[rel="stylesheet"]').length,external:performance.getEntriesByType('resource').map(r=>r.name).filter(n=>!n.startsWith('data:'))}));
   check(net.offline&&net.protocol==='file:'&&!net.scripts&&!net.css&&!net.external.length,'not self-contained');
   check((await page.locator('#stageLabel').innerText()).includes('第一关'),'first launch');
+  await action('skins');await page.locator('[data-look=cloud]').click();
   await action('map');const map=await checkArt();check(map.length===6,JSON.stringify(map));
   await page.screenshot({path:'output/playwright/isolated-map.png'});
   await page.keyboard.press('Escape');await action('duel');
@@ -43,6 +44,6 @@ try{
 }finally{
   page.off('request',track);page.off('pageerror',err);
   await page.evaluate(({key,initial})=>initial?localStorage.setItem(key,initial):localStorage.removeItem(key),{key:k,initial});
-  await page.setViewportSize(size);await page.reload();
+  await page.setViewportSize(size);await page.evaluate(url=>history.replaceState(null,"",url),url);await page.reload();
 }
 }

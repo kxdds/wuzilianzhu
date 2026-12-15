@@ -8,7 +8,7 @@ function inline(path) {
 }
 let page=read('index.html')
   .replace('<meta charset="utf-8">',()=>'<meta charset="utf-8">\n<!--\n'+read('../LICENSE').trim()+'\n-->')
-  .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+read('style.css')+'</style>')
+  .replace(/<link rel="stylesheet" href="([\w-]+\.css)">/g,(_,url)=>'<style>'+read(url)+'</style>')
   .replace(/<script src="(src\/[\w-]+\.js)"><\/script>/g,(_,url)=>'<script>\n'+read(url).replace(/<\/script/gi,'<\\/script')+'\n</script>');
 // CSS variables share the same artwork between the board and the level map.
 page=page.replace(/assets\/[\w-]+\.webp/g,inline);

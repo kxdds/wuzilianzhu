@@ -2,18 +2,20 @@ async page=>{
 // Run in a disposable, offline preview context with deviceScaleFactor 1.
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const key='yunjing.five-pearls.v1';
+const wardrobe=page.url().includes('?skins');
 const start=new Date('2026-12-15T03:00:00Z');
 await page.clock.install({time:start});
 await page.clock.pauseAt(new Date('2026-12-15T03:00:10Z'));
 await page.setViewportSize({width:1440,height:900});
-await page.evaluate(key=>{
+await page.evaluate(({key,wardrobe})=>{
  const b=JSON.parse(localStorage.getItem(key));b.active='classic';b.lastModern=1;
- b.options={reduce:false,symbols:false,dots:true,classicDots:false,sound:true,music:false};
+ b.options={skin:'cloud',reduce:false,symbols:false,dots:true,classicDots:false,sound:true,music:false};
  let s=Pearls.create('classic',0,16*7654321),history=[];
  for(let i=0;i<38;i++){history.push(s);s=Pearls.play(s,Pearls.hint(s)).state;}
+ if(wardrobe){b.active=1;b.options.skin='wood';}
  b.slots={classic:{state:s,history:history.slice(-35),best:s.score,stars:0,mark:100},1:{state:Pearls.create('modern',1,96347,true),history:[],best:0,stars:0,mark:100}};
  localStorage.setItem(key,JSON.stringify(b));
-},key);
+},{key,wardrobe});
 await page.reload();
 await page.clock.runFor(100);
 await page.evaluate(()=>{
@@ -21,7 +23,18 @@ await page.evaluate(()=>{
   window.__originalFx=PearlSound.prototype.fx;
   PearlSound.prototype.fx=function(kind,arg){window.recordFx.push([this.classic,kind,arg,(performance.now()-window.time0)/1000]);};
 });
-const plan=[
+const plan=wardrobe?[
+  [960,13],[1320,'h40'],[1760,40],
+  [4080,'skins'],[5480,'look-coast'],
+  [6520,60],[6840,'h38'],[7160,38],
+  [7880,'flight'],[8120,34],[8360,'h29'],[8600,29],
+  [9240,46],[9480,'h47'],[9800,47],
+  [12320,'skins'],[13360,'look-ink'],
+  [14320,'flight'],[14600,16],[14880,'h65'],[15160,65],
+  [15920,'flight'],[16200,33],[16520,'h66'],[16840,66],
+  [18000,'skins'],[19040,'look-orbit'],
+  [20200,62],[20560,'h67'],[20920,67]
+]:[
   [440,13],[800,'h34'],[1120,34],
   [2520,36],[2800,'h17'],[3120,17],
   [6120,'modern'],
@@ -33,7 +46,7 @@ const plan=[
   [15160,'flight'],[15320,33],[15520,'h66'],[15720,66],
   [16200,62],[16480,'h67'],[16760,67]
 ];
-const duration=21000;
+const duration=wardrobe?25520:21000;
 for(let t=0;t<duration;t+=40){
   if(t)await page.clock.runFor(40);
   const action=plan.find(pair=>pair[0]===t)?.[1];
@@ -42,7 +55,9 @@ for(let t=0;t<duration;t+=40){
     const target=i=>grid.querySelector('[data-pos="'+i+'"]');
     if(action!==undefined){
       if(grid.getAttribute('aria-busy')==='true')throw Error('too early '+action+' '+t);
-      if(action==='modern')document.querySelector('#retro [data-act=modern]').click();
+      if(action==='skins')document.querySelector('.skin-pick').click();
+      else if(typeof action==='string'&&action.startsWith('look-'))document.querySelector('[data-look='+action.slice(5)+']').click();
+      else if(action==='modern')document.querySelector('#retro [data-act=modern]').click();
       else if(action==='flight')document.querySelector('[data-power="1"]').click();
       else if(typeof action==='string'){
         const rect=target(action.slice(1)).getBoundingClientRect();

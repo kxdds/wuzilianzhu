@@ -32,7 +32,11 @@ const Marbles = (() => {
     return [0,.6667,.3333].map(d=>255*(.08+.92*clamp(Math.abs(((h+d)%1)*6-3)-1)));
   }
   function material(color) {
-    if(materialCache.has(color))return materialCache.get(color);
+    const key=Skins.id+color;
+    if(materialCache.has(key))return materialCache.get(key);
+    if(Skins.custom){
+      const map=Skins.material(surface(192),color,spectrum);materialCache.set(key,map);return map;
+    }
     const size=192, img=surface(size), ctx=img.getContext('2d'),pixels=ctx.createImageData(size,size);
     let seed=color*34783591;
     for(let j=0;j<size;++j)for(let i=0;i<size;++i) {
@@ -91,10 +95,10 @@ const Marbles = (() => {
       pixels.data[pos+3]=255;
     }
     ctx.putImageData(pixels,0,0);
-    materialCache.set(color,img);return img;
+    materialCache.set(key,img);return img;
   }
   function sprite(color,classic=false) {
-    const key=(classic?'c':'g')+color;
+    const key=(classic?'classic':Skins.id)+color;
     if(sphereCache.has(key))return sphereCache.get(key);
     const n=192,c=surface(n),ctx=c.getContext('2d'),r=n*.5;
     ctx.beginPath();ctx.arc(r,r,r-.5,0,TAU);ctx.clip();
@@ -144,6 +148,7 @@ const Marbles = (() => {
   precision mediump float;
   uniform sampler2D mat;
   uniform vec3 anim;
+  uniform float gloss;
   varying vec3 normal;
   varying vec3 eye;
   void main() {
@@ -152,7 +157,7 @@ const Marbles = (() => {
     vec3 rgb=texture2D(mat,st*.499+.5).rgb;
     vec3 l=normalize(vec3(.28+sin(anim.x)*.37,-.88,.42));
     float spec=pow(max(dot(reflect(-l,n),normalize(eye)),0.),92.);
-    float k=.24+anim.y*.60;
+    float k=(.24+anim.y*.60)*gloss;
     rgb+=vec3(.88,.95,1.)*spec*k;
     rgb+=anim.y*vec3(.22,.2,.12)*(.28+pow(1.-max(0.,n.z),2.));
     gl_FragColor=vec4(mix(rgb,vec3(1.,.97,.83),anim.z),1.);
@@ -199,23 +204,24 @@ const Marbles = (() => {
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ids),gl.STATIC_DRAW);
       const a=gl.getAttribLocation(pr,'aV');
       gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0);
-      this.loc={};for(const k of ['center','size','anim'])this.loc[k]=gl.getUniformLocation(pr,k);
+      this.loc={};for(const k of ['center','size','anim','gloss'])this.loc[k]=gl.getUniformLocation(pr,k);
       gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
       gl.clearColor(0,0,0,0);
       this.textures=new Map();this.enabled=true;this.canvas.hidden=false;
     }
     texture(color) {
       const gl=this.gl;
-      if(!this.textures.has(color)){
+      const key=Skins.id+color;
+      if(!this.textures.has(key)){
         const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,material(color));
-        this.textures.set(color,tex);
+        this.textures.set(key,tex);
       }
-      return this.textures.get(color);
+      return this.textures.get(key);
     }
     clear() {
       if(!this.enabled)return;
@@ -225,6 +231,7 @@ const Marbles = (() => {
     draw(balls,t,ctx) {
       if(this.enabled) {
         const g=this.gl;this.clear();let last=-1;
+        g.uniform1f(this.loc.gloss,Skins.glow?1:Skins.id==='wood'?.27:.09);
         for(const b of balls) {
           if(b.r<.4)continue;
           if(b.color!==last){g.bindTexture(g.TEXTURE_2D,this.texture(b.color));last=b.color;}
@@ -263,5 +270,6 @@ const Marbles = (() => {
     ctx.strokeStyle='rgba(6,14,42,.68)';ctx.lineWidth=.203;ctx.stroke();
     ctx.strokeStyle='#fff';ctx.lineWidth=.113;ctx.stroke();ctx.restore();
   }
-  return {Scene,light,classicColors,sprite,symbol,surface,radial,project,pick,center,at,coord,R,span,start};
+  const glow=new Map(Skins.list.filter(s=>s.balls).map(s=>[s.id,['#fff',...s.balls,'#fff5c6']]));
+  return {Scene,get light(){return glow.get(Skins.id)||light;},classicColors,sprite,symbol,surface,radial,project,pick,center,at,coord,R,span,start};
 })();

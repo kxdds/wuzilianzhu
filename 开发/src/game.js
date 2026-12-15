@@ -14,7 +14,7 @@
   }
   const initialMark=s=>s.mode==='classic'?100:[300,100,100,150,300,60,200,150,100,200,200,250,800][s.level];
   const newSlot=state=>({state,history:[],best:0,stars:0,mark:initialMark(state)});
-  const defaults={sound:true,music:false,dots:true,classicDots:false,symbols:false,
+  const defaults={skin:Skins.primary,sound:true,music:false,dots:true,classicDots:false,symbols:false,
     reduce:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
   const emptyBook=()=>({version:1,active:1,lastModern:1,options:{...defaults},slots:{'1':newSlot(introState())}});
   let stored=true;
@@ -23,7 +23,8 @@
     const level=n=>Number.isInteger(n)&&n>=0&&n<P.levels.length;
     if((data.active!=='classic'&&!level(data.active)) || !level(data.lastModern))throw Error('存档模式不完整');
     const saved={version:1,options:{...defaults},active:data.active,lastModern:data.lastModern,slots:{}};
-    for(const k of Object.keys(defaults))if(typeof data.options[k]==='boolean')saved.options[k]=data.options[k];
+    for(const k of Object.keys(defaults))if(typeof defaults[k]==='boolean'&&typeof data.options[k]==='boolean')saved.options[k]=data.options[k];
+    if(Skins.has(data.options.skin))saved.options.skin=data.options.skin;
     for(const id of ['classic',...P.levels.keys()]) {
       const slot=data.slots[id];
       if(!slot)continue;
@@ -101,6 +102,7 @@
     $$('[data-act=hint]').forEach(b=>b.disabled=s.status!=='play');
     if(classic()) {
       Guardians.stop();
+      document.title='五子连珠 · 经典模式';
       TableView.digits('rScore',s.score,'得分');TableView.digits('rBest',g.mark,'纪录');
       $('recordLabel').textContent=s.score>g.mark?'原纪录':'纪录';
       $('rPersonal').textContent='个人最高 '+g.best;
@@ -110,12 +112,15 @@
     } else {
       Pillars.stop();
       Guardians.update(s,g.mark,book.options);
+      document.title='五子连珠 · '+Skins.active.name;
+      $('skinMark').innerHTML=Skins.custom?icon(Skins.id):'';
+      document.querySelector('.skin-pick').title='更换皮肤 · '+Skins.active.name;
       $('stageLabel').textContent=n?levelName(n)+' · '+d.name:d.name;
       $('goalName').textContent=P.objective(n);
       $('goalCount').innerHTML=n?Math.min(d.target,P.progress(s))+' <small>/ '+d.target+'</small>':s.cleared+' <small>颗</small>';
       $('goalFill').style.width=(n?Math.min(100,100*P.progress(s)/d.target):100*(s.cleared%45)/45)+'%';
       $('score').textContent=s.score;$('best').textContent=g.best;
-      $('score').style.fontSize=s.score>=100000?'1.68em':'';
+      $('score').style.fontSize=s.score>=100000?'1.57em':'';
       $('energy').setAttribute('aria-label','灵力 '+s.energy+' / 5');
       $$('#energy i').forEach((el,i)=>el.classList.toggle('lit',i<s.energy));
     }
@@ -157,19 +162,29 @@
   // Direct links open a mode, never a new game. Keep both saves intact.
   function linkedMode() {
     if(location.hash==='#classic')return 'classic';
-    if(location.hash==='#modern')return book.lastModern;
+    if(location.hash==='#modern'||linkedSkin())return book.lastModern;
     return null;
   }
+  function linkedSkin() {
+    const id=location.hash.match(/^#modern\/([a-z]+)$/)?.[1];
+    return Skins.has(id)?id:null;
+  }
+  function syncLink(chosen=false) {
+    const id=linkedSkin();
+    const hash=classic()?'#classic':chosen||id?'#modern/'+book.options.skin:'#modern';
+    if((chosen||linkedMode()!==null)&&location.hash!==hash){
+      try{history.replaceState(history.state,'',hash);}catch{}
+    }
+  }
   function followLink() {
-    const id=linkedMode();
-    if(id===null||id===book.active)return false;
+    const id=linkedMode(),skin=linkedSkin();
+    if(id===null||id===book.active&&(!skin||skin===book.options.skin))return false;
     if(view.busy)view.finish();
+    if(skin)book.options.skin=skin;
     close(false);change(id);return true;
   }
   function setup(intro=false) {
-    if(linkedMode()!==null&&linkedMode()!==book.active) {
-      try{history.replaceState(history.state,'',classic()?'#classic':'#modern');}catch{}
-    }
+    syncLink();
     clearTimeout(advanceTimer);advanceTimer=0;
     selected=-1;hover=-1;prev=null;power=0;hintPath=null;drag=null;
     $('spellTip').hidden=true;clearNote();
@@ -226,9 +241,9 @@
           note('超过 '+g.mark+' 分！你赢得了皇冠，可以继续玩。',4200);
           audio.fx('crown');
         } else if(classic())note('消除 '+(s.cleared-before.cleared)+' 颗彩球，加 '+gain+' 分。');
-        else if(before.score<=g.mark&&s.score>g.mark) {audio.fx('crown');note('超越 '+g.mark+' 分，月灵加冕！',2500);}
+        else if(before.score<=g.mark&&s.score>g.mark) {audio.fx('crown');note('超过 '+g.mark+' 分，'+Skins.active.pair[1]+'夺冠！',2500);}
         else if(book.options.reduce)note('消除 '+(s.cleared-before.cleared)+' 颗，获得 '+gain+' 分');
-        else if(P.theme(s)!==oldTheme)note('新景色 · '+P.chapters[P.theme(s)]);
+        else if(P.theme(s)!==oldTheme)note(Skins.custom?'已消除 '+s.cleared+' 颗，棋盘换色了':'新景色 · '+P.chapters[P.theme(s)]);
         else if(clears.some(e=>e.bloomed.length||e.thawed.length)){
           const e=clears[0];note([e.bloomed.length?'唤醒 '+e.bloomed.length+' 朵花':'',e.thawed.length?'融化 '+e.thawed.length+' 颗冰珠':''].filter(Boolean).join(' · '));
         }
@@ -303,7 +318,7 @@
       const entire=s.level===12 && P.levels.slice(1).every((_,i)=>book.slots[i+1]?.stars);
       dialog('win',entire?'十二关圆满通关':levelName(s.level)+' · 过关',
         stars(P.stars(s),true)+'<p class="center"><strong>'+P.goal(s.level)+'</strong>　已完成</p>'+summary+
-        '<p class="subtle center">'+(entire?'四时美景已集齐。试试无尽棋局，挑战新纪录。':P.stars(s)===3?'三颗星都到手了！':d.par+' 步内完成可以获得三星。')+'</p>',
+        '<p class="subtle center">'+(entire?(Skins.custom?'十二关都完成了。试试无尽棋局，挑战新纪录。':'四时美景已集齐。试试无尽棋局，挑战新纪录。'):P.stars(s)===3?'三颗星都到手了！':d.par+' 步内完成可以获得三星。')+'</p>',
         [['选关','map'],['再玩一次','again'],s.level===12?['无尽棋局','free',true]:['下一关','advance',true]]);
     } else {
       const choice=slot().history.length?[['悔一步','undo']]:[];
@@ -330,24 +345,33 @@
         '<p class="subtle">第一次挑战 100 分。下次开局时，左柱会守住你创下的新纪录。</p>',[['继续玩','close',true]]);
       return;
     }
-    dialog('duel','日月争冠','<div class="spirits"><span class="sun-art"></span><span class="moon-art"></span></div>'+
-      '<div class="summary"><span>日灵守擂<b>'+g.mark+'</b></span><span>月灵得分<b>'+s.score+'</b></span></div>'+
-      '<p class="center"><strong>'+(d<0?'已超越日灵 '+(-d)+' 分，皇冠归你了！':d===0?'两柱已齐平，再得分就能赢下皇冠。':'再得 '+d+' 分，就能追平日灵。')+'</strong></p>'+
-      '<p>每次得分，右边的青玉柱就会上升。超越左边的琥珀柱，皇冠就会飞到你的月灵头上。</p>'+
+    const [a,b]=Skins.active.pair;
+    const art=Skins.custom?'<div class="mini-duel"><canvas id="duelLeft" width="192" height="544"></canvas><canvas id="duelRight" width="192" height="544"></canvas></div>':
+      '<div class="spirits"><span class="sun-art"></span><span class="moon-art"></span></div>';
+    dialog('duel',Skins.active.mark,art+
+      '<div class="summary"><span>'+a+'守擂<b>'+g.mark+'</b></span><span>'+b+'得分<b>'+s.score+'</b></span></div>'+
+      '<p class="center"><strong>'+(d<0?'已超越'+a+' '+(-d)+' 分，皇冠归你了！':d===0?'两柱已齐平，再得分就能赢下皇冠。':'再得 '+d+' 分，就能追平'+a+'。')+'</strong></p>'+
+      '<p>每次得分，右柱就会上升。超越左柱，皇冠就会飞到'+b+'头上。</p>'+
       '<p class="subtle">守擂分取本关初始分和个人最高分中的较高值，开局后保持不变。争冠不影响过关。</p>',[['继续玩','close',true]]);
+    if(Skins.custom){
+      // A shorter copy preserves the full base, even during a crown flight.
+      const mini={w:120,h:340,W:120,H:340,small:true},top=Math.max(g.mark,s.score);
+      Towers.paint($('duelLeft'),mini,g.mark/top,false,d>=0,0,0,g.mark);
+      Towers.paint($('duelRight'),mini,s.score/top,true,d<0,0,0,s.score);
+    }
   }
   function goalDialog() {
     const s=state(),d=P.stage(s);
     dialog('goal',s.level?levelName(s.level)+' · '+d.name:d.name,
       '<p class="center"><strong>'+P.goal(s.level)+'</strong></p><p>'+d.hint+'</p>'+
       '<div class="summary"><span>步数<b>'+s.moves+'</b></span><span>消除<b>'+s.cleared+'</b></span><span>最高连消<b>'+s.maxChain+'</b></span></div>'+
-      (s.level?'<p class="subtle center">不限时间和步数。'+d.par+' 步内得三星，'+(d.par*2)+' 步内得两星，完成即可过关。</p>':'<p class="subtle">每消除 45 颗彩珠，棋盘会换一道风景。</p>'),
+      (s.level?'<p class="subtle center">不限时间和步数。'+d.par+' 步内得三星，'+(d.par*2)+' 步内得两星，完成即可过关。</p>':'<p class="subtle">每消除 45 颗彩珠，'+(Skins.custom?'棋盘的色调会改变。':'棋盘会换一道风景。')+'</p>'),
       [['选择关卡','map'],['继续玩','close',true]]);
   }
   function mapDialog() {
     let html='';
     P.chapters.forEach((title,j)=>{
-      html+='<div class="chapter" style="background-image:var(--bg'+(j+1)+')"><h3>'+title+'</h3><div>';
+      html+='<div class="chapter"'+(Skins.custom?'':' style="background-image:var(--bg'+(j+1)+')"')+'><h3>'+(Skins.custom?'第'+numeral[j+1]+'章':title)+'</h3><div>';
       for(let n=j*3+1;n<=j*3+3;n++) {
         const g=book.slots[n],unlocked=n===1||book.slots[n-1]?.stars||g;
         html+='<button data-level="'+n+'"'+(n===book.active?' class="current"':'')+(unlocked?'':' disabled')+'><span>'+n+' · '+P.levels[n].name+'</span>'+
@@ -373,16 +397,33 @@
   }
   function magicHelp() {
     let html='';
-    for(let i=1;i<=3;i++)html+='<div class="help-power"><i class="spell s'+i+'"><em>'+i+'</em></i><span><strong>'+P.powers[i].name+'</strong>　'+P.powers[i].hint+'</span></div>';
+    for(let i=1;i<=3;i++)html+='<div class="help-power"><i class="spell s'+i+'"><b>'+icon(['','wind','spectrum','petal'][i])+'</b><em>'+i+'</em></i><span><strong>'+P.powers[i].name+'</strong>　'+P.powers[i].hint+'</span></div>';
     html+='<p>图标上的数字是消耗的灵力。<strong>消除一条线恢复一点</strong>，最多存五点。法术不添新珠，也不会打断连消。</p>'+
       '<p>连成六颗以上、同时消除多条线或连续消除，能额外恢复一点灵力，还会让下一批出现彩虹珠。</p>'+
       '<p class="subtle">每颗得 10 分，长线和交叉另有加分。连续消除依次得 2、3、4、5 倍分数。绽莲每颗 5 分。</p>';
     dialog('help','法术与连消',html,[['基础玩法','help'],['知道了','close',true]]);
   }
+  function wardrobe(){
+    const cards=Skins.list.map(s=>{
+      const active=s.id===book.options.skin;
+      return '<button class="skin-option" data-look="'+s.id+'" aria-label="'+s.name+'" aria-pressed="'+active+'">'+
+        '<span class="skin-thumb">'+(active?'<i>'+icon('tick')+'</i>':'')+'</span>'+
+        '<span class="skin-caption"><strong>'+s.name+'</strong><small>'+s.hint+'</small></span></button>';
+    }).join('');
+    dialog('wardrobe','更换皮肤','<div id="skinDeck">'+cards+'</div><p class="center subtle">随时换肤，保留当前棋局</p>');
+  }
+  function dress(id) {
+    if(classic()||!Skins.has(id))return;
+    close(false);
+    if(book.options.skin===id){syncLink(true);return;}
+    book.options.skin=id;hover=-1;drag=null;
+    syncLink(true);view.set(state(),book.options);audio.configure(book.options,state());
+    hud();save();audio.fx('click');$('live').textContent='已切换到'+Skins.active.name;
+  }
   function settings() {
     const c=classic();
-    const list=[['sound','游戏声音'],...(c?[]:[['music','古风配乐']]), [c?'classicDots':'dots','显示下一批落点'],['symbols','珠面加上辨色符号'],['reduce','减少动态效果']];
-    const html=list.map(([k,name])=>'<button class="option" role="switch" aria-checked="'+book.options[k]+'" data-opt="'+k+'">'+name+'<i class="toggle"></i></button>').join('')+
+    const list=[['sound','游戏声音'],...(c?[]:[['music','背景配乐']]), [c?'classicDots':'dots','显示下一批落点'],['symbols','珠面加上辨色符号'],['reduce','减少动态效果']];
+    const html=(c?'':'<button class="open-skins" data-act="skins"><span>更换皮肤</span><span>'+Skins.active.name+icon('next')+'</span></button>')+list.map(([k,name])=>'<button class="option" role="switch" aria-checked="'+book.options[k]+'" data-opt="'+k+'">'+name+'<i class="toggle"></i></button>').join('')+
       '<div class="storage"><button class="minor" data-act="backup">导出存档</button><button class="minor" data-act="restore">导入存档</button></div>'+
       '<p class="subtle">'+(stored?'游戏会自动保存在当前浏览器里。换电脑或移动游戏文件前，可以先导出存档。':'当前浏览器无法自动保存。关闭前请先导出存档，下次打开时导入。')+'</p>';
     dialog('settings','游戏设置',html,[['完成','close',true]]);
@@ -440,6 +481,7 @@
       case 'help':help();break;
       case 'magicHelp':magicHelp();break;
       case 'settings':settings();break;
+      case 'skins':wardrobe();break;
       case 'full':full();break;
       case 'backup':backup();break;
       case 'restore':$('restore').click();break;
@@ -463,7 +505,8 @@
       const level=+b.dataset.level;close(false);
       if(level===book.active&&state().status==='play')return;
       enterLevel(level);
-    } else if(b.dataset.opt)toggle(b.dataset.opt);
+    } else if(b.dataset.look)dress(b.dataset.look);
+    else if(b.dataset.opt)toggle(b.dataset.opt);
     else if(b.dataset.power)cast(+b.dataset.power);
     else if(b.dataset.pos!==undefined && e.detail===0)choose(+b.dataset.pos);
   });

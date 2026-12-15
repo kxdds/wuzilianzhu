@@ -4,14 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b2444">
-<title>五子连珠 · 云境</title>
+<title>五子连珠</title>
 <meta name="description" content="移开彩珠，连起五颗同色珠子，赢下双柱上的皇冠。经典七色棋盘、现代十二关和无尽模式，打开浏览器就能玩。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3CradialGradient id='g' cx='.32' cy='.24' r='.73'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.3' stop-color='%23ff6565'/%3E%3Cstop offset='.7' stop-color='%23cf0627'/%3E%3Cstop offset='1' stop-color='%238c0022'/%3E%3C/radialGradient%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)' stroke='%23ffde91' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="skins.css">
 </head>
 <body data-mode="modern" data-scene="0">
 <svg aria-hidden="true" class="definitions" xmlns="http://www.w3.org/2000/svg">
 <defs>
+  <symbol id="i-swatches" viewBox="0 0 24 24"><path d="M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v13.5a3.5 3.5 0 1 1-7 0ZM10 9l5-5 5 5-11 11m6.5-6H21v7H7"/><circle cx="6.5" cy="17.5" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="m4.5 12 5 5L20 6.5" stroke-width="2.4"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 32 32"><path d="M3.5 12.5h13a4 4 0 1 0-4-4M9 17h16a4 4 0 1 0-4-4M2 17h2M6 21.5h10a3.5 3.5 0 1 1-3.5 3.5"/></symbol>
+  <symbol id="i-spectrum" viewBox="0 0 32 32"><path d="M3.5 24a12.5 12.5 0 0 1 25 0m-20.5 0a8 8 0 0 1 16 0m-16 0H3.5M24 24h4.5M12 24a4 4 0 1 1 8 0M23 3v5m-2.5-2.5h5"/></symbol>
+  <symbol id="i-petal" viewBox="0 0 32 32"><path d="M16 26Q4 15 16 4q12 11 0 22ZM16 26Q3 26 3 12q5 .1 7 2m6 12q13 0 13-14-5 .1-7 2M3 27.5l7 .5m12 0 7-.5"/></symbol>
+  <symbol id="i-wood" viewBox="0 0 38 38"><g fill="currentColor" stroke="none"><circle cx="7" cy="19" r="5"/><circle cx="19" cy="7" r="5"/><circle cx="19" cy="31" r="5"/><circle cx="31" cy="19" r="5"/></g><circle cx="19" cy="19" r="5" stroke="none" fill="var(--accent)"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 38 38"><circle cx="19" cy="19" r="11.5"/><ellipse cx="19" cy="19" rx="19.5" ry="5.3" transform="rotate(-32 19 19)"/><circle stroke="none" fill="var(--accent)" cx="31" cy="8" r="3.1"/></symbol>
+  <symbol id="i-coast" viewBox="0 0 38 38"><path d="M5 18a14 14 0 1 1 28 0" fill="var(--accent)" stroke="none"/><path d="M3 22q4 4 8 0t8 0 8 0 8 0M3 29q4 4 8 0t8 0 8 0 8 0" stroke-width="3.2"/></symbol>
+  <symbol id="i-ink" viewBox="0 0 38 38"><rect x="1" y="1" width="36" height="36" rx="6" fill="var(--accent)" stroke="none"/><g stroke="#fff9ec" stroke-width="2.1"><path d="M7 8h24M6 30h26M11 19h15v10M18 8l-4 21"/><path d="M7 24v-7h24v7"/></g></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 4 2.8 10 9 16M3.7 10h10.1c5.2 0 7.1 3.5 7.1 6 0 2.1-.6 3.4-1.1 4-1.4-3.3-3.4-4.5-7.4-4.5"/></symbol>
   <symbol id="i-hint" viewBox="0 0 24 24"><path d="M8 17c0-3-3-4.1-3-8a7 7 0 0 1 14 0c0 3.9-3 5-3 8zm1.5 3h5M11 22h2m-1-5v-6m-2-2 2 2 2-2"/></symbol>
   <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 0 6M4 3v6h6"/></symbol>
@@ -36,12 +46,13 @@
   <canvas id="atmosphere" aria-hidden="true"></canvas>
   <canvas id="desktop" aria-hidden="true"></canvas>
   <section id="modern" aria-label="现代模式">
-    <div class="brand"><img src="assets/word.webp" alt="五子连珠" draggable="false"><span aria-label="云境">云<br>境</span></div>
+    <div class="brand"><img src="assets/word.webp" alt="五子连珠" draggable="false"><span aria-label="云境">云<br>境</span><strong id="wordmark"><i id="skinMark" aria-hidden="true"></i>五子连珠</strong></div>
     <nav class="mode" aria-label="切换模式">
       <button data-act="classic" aria-pressed="false">经典模式</button>
       <button data-act="modern" aria-pressed="true">现代模式</button>
     </nav>
     <nav class="utilities" aria-label="游戏设置">
+      <button class="skin-pick" data-act="skins" aria-label="换肤" title="更换皮肤"><span data-ico="swatches"></span>换肤</button>
       <button data-act="sound" title="关闭声音" aria-label="关闭声音" data-ico="sound"></button>
       <button data-act="help" title="游戏玩法" aria-label="游戏玩法" data-ico="help"></button>
       <button data-act="settings" title="设置" aria-label="设置" data-ico="settings"></button>
@@ -76,9 +87,9 @@
     <aside id="magic" aria-label="法术">
       <div class="energybar" title="消除连线可以恢复灵力"><span>灵力</span><span class="energy" id="energy"><i></i><i></i><i></i><i></i><i></i></span></div>
       <div class="powers">
-        <button data-power="1" aria-label="穿云，消耗 1 点灵力"><i class="spell s1"><em>1</em></i><span>穿云</span></button>
-        <button data-power="2" aria-label="幻彩，消耗 2 点灵力"><i class="spell s2"><em>2</em></i><span>幻彩</span></button>
-        <button data-power="3" aria-label="绽莲，消耗 3 点灵力"><i class="spell s3"><em>3</em></i><span>绽莲</span></button>
+        <button data-power="1" aria-label="穿云，消耗 1 点灵力"><i class="spell s1"><b data-ico="wind"></b><em>1</em></i><span>穿云</span></button>
+        <button data-power="2" aria-label="幻彩，消耗 2 点灵力"><i class="spell s2"><b data-ico="spectrum"></b><em>2</em></i><span>幻彩</span></button>
+        <button data-power="3" aria-label="绽莲，消耗 3 点灵力"><i class="spell s3"><b data-ico="petal"></b><em>3</em></i><span>绽莲</span></button>
       </div>
       <div id="spellTip" role="tooltip" hidden></div>
     </aside>
@@ -141,8 +152,11 @@
 <input id="restore" type="file" accept=".json,application/json" hidden>
 <noscript>请在浏览器里开启 JavaScript，才能玩五子连珠。</noscript>
 <script src="src/rules.js"></script>
+<script src="src/skins.js"></script>
 <script src="src/marbles.js"></script>
 <script src="src/board-art.js"></script>
+<script src="src/tables.js"></script>
+<script src="src/towers.js"></script>
 <script src="src/pillars.js"></script>
 <script src="src/guardians.js"></script>
 <script src="src/renderer.js"></script>

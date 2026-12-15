@@ -36,6 +36,7 @@ const Guardians=(()=>{
     c.drawImage(regalia,isMoon?730:0,144,356,135,x-width*.5,y-width*.097,width,width*135/356);
   }
   function crown(c,x,y,w) {
+    if(Skins.custom)return Towers.crown(c,x,y,w);
     if(!ready(regalia))return;
     c.drawImage(regalia,359,6,368,312,x-w*.5,y-w*.824,w,w*312/368);
   }
@@ -154,6 +155,7 @@ const Guardians=(()=>{
     c.restore();
   }
   function guardian(canvas,k,moon,holder,t,surge,points) {
+    if(Skins.custom)return Towers.paint(canvas,dims,k,moon,holder,t,surge,points);
     const {w,h,small}=dims,ctx=canvas.getContext('2d'),u=120/w,H=h*u;
     const theme=colors[+moon];
     ctx.setTransform(canvas.width/120,0,0,canvas.width/120,0,0);
@@ -213,6 +215,7 @@ const Guardians=(()=>{
     return {x:mix(a.x,b.x,p),y:mix(a.y,b.y,p)+4*curve*p*(1-p)};
   }
   function lightTrail(c,a,b,p,curve,color,size) {
+    if(Skins.custom)return Towers.trail(c,a,b,p,curve,size,arc);
     const at=arc(a,b,p,curve);
     c.save();c.lineCap=c.lineJoin='round';c.globalCompositeOperation='lighter';
     for(let i=0;i<12;i++) {
@@ -227,6 +230,7 @@ const Guardians=(()=>{
   }
   function fireworks(c,x,y,r,p,color,count) {
     if(p<=0||p>=1)return;
+    if(Skins.custom)return Towers.flourish(c,x,y,r,p);
     c.save();
     c.globalCompositeOperation='lighter';
     const move=1-(1-p)**2;
@@ -263,7 +267,7 @@ const Guardians=(()=>{
       if(p<=0)continue;
       const dest={x:W-w*.5,y:b.baseY};
       if(p<1)lightTrail(c,s,dest,p,-H*(.1+.09*Math.sin(s.i*1.576)),s.i%2?'#ffda77':'#6bf8ff',w*(.065+.025*Math.min(2,s.chain)));
-      else halo(c,dest.x,dest.y,w*.66,'#80f8ff',.48*(1-cap((t-s.t-722)/218)));
+      else if(Skins.glow)halo(c,dest.x,dest.y,w*.66,'#80f8ff',.48*(1-cap((t-s.t-722)/218)));
     }
     if(tie && tieTime>0&&tieTime<1){
       const left={x:a.x,y:a.y},right={x:b.x,y:b.y},center={x:W*.5,y:H*.065};
@@ -279,7 +283,9 @@ const Guardians=(()=>{
         const s=Math.sin(flight*Math.PI),width=w*(.405+.72*s);
         c.save();c.translate(at.x,at.y);
         c.rotate(-.28*Math.sin(flight*2*TAU));
-        halo(c,0,-width*.33,width,'#ffd873',.84);crown(c,0,0,width);c.restore();
+        if(Skins.glow)halo(c,0,-width*.33,width,'#ffd873',.84);
+        crown(c,0,0,width);c.restore();
+        if(Skins.custom)return;
         for(let i=0;i<12;i++){
           const u=i*TAU/12+t*.004;
           spark(c,at.x+width*.57*Math.cos(u),at.y-width*.35+width*.45*Math.sin(u),
@@ -307,7 +313,7 @@ const Guardians=(()=>{
     const b=guardian(right,Math.min(1,val/mark),true,passed&&flight===1,tk,pulse,Math.round(val));
     if(!reduce) {
       ceremony(t,a,b,flight,pulse,ms);
-      frame=requestAnimationFrame(draw);
+      if(Skins.id!=='wood'||active||streams.length||!overlay.hidden)frame=requestAnimationFrame(draw);
     } else overlay.hidden=true;
   }
   function request() {
@@ -326,15 +332,18 @@ const Guardians=(()=>{
   }
   function update(s,mark,opt) {
     if(!dims)resize();
-    const same=model && model.level===s.level && model.mark===mark;
+    const same=model && model.level===s.level && model.mark===mark && model.skin===Skins.id;
     if(!same||s.score!==model.score||model.reduce!==opt.reduce) {
       const from=same&&s.score>model.score?model.score:s.score;
       if(!same||model.score>s.score||opt.reduce)streams=[];
-      model={level:s.level,score:s.score,mark,from,start:performance.now(),reduce:opt.reduce};
-      left.setAttribute('aria-label','日灵纪录柱，'+mark+' 分');
-      right.setAttribute('aria-label','月灵得分柱，'+s.score+' 分');
-      $('sunPillar').setAttribute('aria-label','日灵守擂 '+mark+' 分，查看争冠规则');
-      $('moonPillar').setAttribute('aria-label','月灵得分 '+s.score+' 分，查看争冠规则');
+      model={level:s.level,score:s.score,mark,from,start:performance.now(),reduce:opt.reduce,skin:Skins.id};
+      const [one,two]=Skins.active.pair;
+      left.setAttribute('aria-label',one+'纪录柱，'+mark+' 分');
+      right.setAttribute('aria-label',two+'得分柱，'+s.score+' 分');
+      $('sunPillar').title=one+' · 守擂纪录';
+      $('moonPillar').title=two+' · 本局得分';
+      $('sunPillar').setAttribute('aria-label',one+'守擂 '+mark+' 分，查看争冠规则');
+      $('moonPillar').setAttribute('aria-label',two+'得分 '+s.score+' 分，查看争冠规则');
       request();
     }
   }
@@ -352,5 +361,5 @@ const Guardians=(()=>{
   foxes.onload=request;regalia.onload=request;
   foxes.src='assets/foxes.webp';regalia.src='assets/regalia.webp';
   $('dialog').style.setProperty('--spirits','url("'+foxes.src+'")');
-  return {stop,update,resize,collect};
+  return {stop,update,resize,collect,refresh:request};
 })();
